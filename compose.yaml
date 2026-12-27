@@ -1,0 +1,20 @@
+# Base de données de développement et de test
+name: blind-test
+services:
+  db:
+    image: postgres:18.7-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: blindtest
+      POSTGRES_PASSWORD: blindtest
+      POSTGRES_DB: blindtest
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U blindtest"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  db:

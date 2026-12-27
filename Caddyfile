@@ -1,0 +1,15 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	# Surveillance externe, sans mot de passe. Le chemin est réécrit : sinon
+	# /socket.io/../health passerait ici et atteindrait le temps réel.
+	handle /health {
+		rewrite * /health
+		reverse_proxy app:3100
+	}
+	handle {
+		basic_auth {
+			{$SITE_USER} {$SITE_PASSWORD_HASH}
+		}
+		reverse_proxy app:3100
+	}
+}

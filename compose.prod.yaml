@@ -1,0 +1,66 @@
+# Serveur en ligne : proxy HTTPS, application et base. Variables : voir .env.example
+name: blind-test-prod
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  proxy:
+    image: caddy:2.11.4-alpine
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+      SITE_USER: ${SITE_USER:?}
+      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks: [front]
+
+  app:
+    image: ${APP_IMAGE:-blind-test:local}
+    build: .
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://blindtest:${POSTGRES_PASSWORD:?}@db:5432/blindtest
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [front, back]
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: blindtest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: blindtest
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U blindtest"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [back]
+
+networks:
+  front:
+  back:
+    internal: true
+volumes:
+  caddy:
+  db:

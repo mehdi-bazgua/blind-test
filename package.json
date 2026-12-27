@@ -1,0 +1,30 @@
+{
+  "name": "blind-test",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "docker compose up -d --wait && pnpm -r --parallel dev",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -p . && tsc -p client",
+    "test": "vitest run",
+    "build": "pnpm --filter client build",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "socket.io-client": "4.8.4",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

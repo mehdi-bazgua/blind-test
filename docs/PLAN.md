@@ -6,9 +6,10 @@ Document de référence, à lire au début de chaque lot avec `CLAUDE.md` et `PR
 
 | Lot | Branche | Dépend de | État |
 |---|---|---|---|
-| 0. Cadrage | `lot-0-cadrage` | – | En relecture |
-| 1. Socle et déploiement | `lot-1-socle` | 0 | À faire |
-| 2. Comptes | `lot-2-comptes` | 1 | À faire |
+| 0. Cadrage | `lot-0-cadrage` | – | Fait |
+| 1. Socle | `lot-1-socle` | 0 | En relecture |
+| 1 bis. Mise en ligne | `lot-1-mise-en-ligne` | 1 | En attente d'un serveur et d'un domaine |
+| 2. Comptes | `lot-2-comptes` | 1, et 1 bis pour être terminé | À faire |
 | 3. Musique et catalogue | `lot-3-musique` | 2 | À faire |
 | 4. Moteur de partie et mode amical | `lot-4-partie-amicale` | 3 | À faire |
 | 5. File d'attente et mode normal | `lot-5-mode-normal` | 4 | À faire |
@@ -133,11 +134,12 @@ PostgreSQL ── sauvegardes chiffrées hors du serveur
 
 | Élément | Choix |
 |---|---|
-| Organisation | Espace de travail pnpm : `client`, `server`, `shared` (types et règles communes) |
-| Exécution | [Node.js 26 LTS](https://github.com/nodejs/Release), à installer en local (la 24 est présente) |
+| Organisation | Espace de travail pnpm : `client` et `server`. `shared` (types et règles communes) au lot 2, dès qu'il y a quelque chose à partager |
+| Exécution | [Node.js 26 LTS](https://github.com/nodejs/Release), téléchargé par pnpm pour ce projet seulement. Il exécute le TypeScript du serveur sans étape de construction |
 | Interface | React 19, Vite 8 |
+| Lint et mise en forme | Biome : `typescript-eslint` ne prend pas encore en charge TypeScript 7 |
 | Serveur | Fastify 5, Socket.IO 4 |
-| Base | [PostgreSQL 18](https://www.postgresql.org/support/versioning/), la 19 n'ayant qu'un mois. Drizzle 0.45, version figée, la 1.0 étant encore en préversion |
+| Base | [PostgreSQL 18](https://www.postgresql.org/support/versioning/), la 19 n'ayant qu'un mois. Drizzle 0.45, version figée, la 1.0 étant encore en préversion ; ajouté au lot 2 avec la première table |
 | Authentification | Better Auth, avec [Argon2id à configurer explicitement](https://better-auth.com/docs/authentication/email-password) : son hachage par défaut est scrypt |
 | E-mails | [Scaleway TEM](https://www.scaleway.com/en/docs/transactional-email/faq/) : hébergé dans l'UE, 300 messages gratuits par mois |
 | Serveurs | 2 [VPS-1 OVH](https://www.ovhcloud.com/fr/vps/), production et préproduction : dès 3,81 € HT chacun, sauvegarde quotidienne en option dès 1,10 € HT |
@@ -160,9 +162,9 @@ Les versions exactes seront revérifiées et figées au lot 1.
 - **E2E Playwright** : deux navigateurs simultanés, formats mobile et ordinateur, Chromium et WebKit. WebKit ne remplace pas un essai sur un vrai iPhone.
 - **À chaque PR** : lint, types, tests, build, E2E, audit des dépendances, détection de secrets.
 - **Déploiement** : image construite une seule fois, préproduction, vérification automatique, approbation manuelle, production.
-- **Retour arrière** : redéploiement de l'image précédente, essayé au lot 1 puis avec une vraie migration au lot 2.
+- **Retour arrière** : redéploiement de l'image précédente, essayé au lot 1 bis puis avec une vraie migration au lot 2.
 
-**Réglages GitHub à faire par le propriétaire au lot 1** (disponibles gratuitement sur un dépôt public : [branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [environnements](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [secrets](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning))
+**Réglages GitHub à faire par le propriétaire** : `main` et secrets au lot 1, environnements au lot 1 bis (disponibles gratuitement sur un dépôt public : [branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [environnements](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [secrets](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning))
 - Vérifier que le dépôt est bien public.
 - `main` : PR obligatoire, contrôles au vert, branche à jour, poussée forcée interdite. Aucune approbation exigée, car on ne peut pas approuver sa propre PR.
 - Environnement `production` : approbation manuelle par le propriétaire, déploiement depuis `main` seulement.
@@ -175,20 +177,29 @@ Chaque lot se termine par la procédure « Fin de chaque lot » de `PROMPT.md`. 
 
 Par rapport au découpage de départ, trois sujets sont avancés parce que l'inscription est ouverte : données personnelles et sauvegardes au lot 2, signalement au lot 5.
 
-### Lot 1 : socle et déploiement
+### Lot 1 : socle
 
-**But** : une page minimale en préproduction, avec toute la chaîne de livraison.
-**À fournir par le propriétaire** : 2 VPS, un nom de domaine, les réglages GitHub ci-dessus.
+**But** : une page minimale et toute la chaîne de vérification, sans serveur.
+**À fournir par le propriétaire** : les réglages GitHub de `main` ci-dessus.
 
-- [ ] L'application et PostgreSQL démarrent en local avec une commande documentée
-- [ ] `.env.example` est complet et aucun secret n'est dans git
+- [x] L'application et PostgreSQL démarrent en local avec une commande documentée
+- [x] `.env.example` est complet et aucun secret n'est dans git
+- [x] Ni l'adresse du site ni les IP n'apparaissent dans git
+- [x] La pile de production démarre en local, en HTTPS et derrière un mot de passe, WebSocket compris
+- [ ] La CI passe sur GitHub
 - [ ] Une PR dont un contrôle échoue ne peut pas être fusionnée
+
+### Lot 1 bis : mise en ligne
+
+**But** : la même page en préproduction, avec un déploiement automatique. À faire dès qu'il y a un serveur, et au plus tard pour terminer le lot 2, qui a besoin d'un domaine pour les e-mails.
+**À fournir par le propriétaire** : un VPS, un nom de domaine, un compte UptimeRobot, les environnements GitHub. Le VPS de production peut attendre le lot 4.
+
 - [ ] La page est en ligne en préproduction, en HTTPS, avec une connexion WebSocket fonctionnelle
 - [ ] La préproduction est protégée par mot de passe et masquée aux moteurs de recherche
 - [ ] La production n'est déployée qu'après approbation manuelle
 - [ ] Le retour arrière a été exécuté en préproduction
-- [ ] Une alerte est reçue quand l'application est arrêtée
-- [ ] Ni l'adresse du site ni les IP n'apparaissent dans git ou dans les journaux publics
+- [ ] UptimeRobot envoie une alerte quand l'application est arrêtée
+- [ ] Ni l'adresse du site ni les IP n'apparaissent dans les journaux publics
 
 ### Lot 2 : comptes
 
@@ -196,6 +207,8 @@ Par rapport au découpage de départ, trois sujets sont avancés parce que l'ins
 
 - [ ] Inscription, connexion, déconnexion, vérification de l'e-mail, réinitialisation et suppression du compte fonctionnent en E2E
 - [ ] Mots de passe hachés avec Argon2id ; cookies `HttpOnly`, `Secure`, `SameSite` ; protection CSRF
+- [ ] L'origine des connexions temps réel est contrôlée, et leur nombre par joueur limité
+- [ ] L'application utilise un compte PostgreSQL sans droits d'administration
 - [ ] Les tentatives sont limitées, et aucun message ne révèle si un compte existe
 - [ ] Les pseudos interdits sont refusés
 - [ ] Le joueur peut exporter et supprimer ses données ; après suppression, ses parties restent chez l'adversaire sous « Joueur supprimé »
@@ -285,7 +298,7 @@ Par rapport au découpage de départ, trois sujets sont avancés parce que l'ins
 
 | Quoi | Auprès de qui | Avant |
 |---|---|---|
-| Durée d'engagement et prix réel des VPS, coût du domaine et du stockage des sauvegardes, pour rester sous 15 € | OVH, bureau d'enregistrement | Lot 1 |
+| Durée d'engagement et prix réel des VPS, coût du domaine et du stockage des sauvegardes, pour rester sous 15 € | OVH, bureau d'enregistrement | Lot 1 bis |
 | Copie des extraits sur notre serveur, accès par lien partagé | Modérateurs d'AnimeThemes | Lot 3 |
 | Quiz, lecteur maison, préchargement, passage par notre serveur, affichage du titre après la manche | Deezer | Dès que possible |
 | Tarif et autorisation pour un quiz en ligne, joueurs hors de France, conditions 2027 | SACEM, SCPP, SPPF | Bien avant le lot 8, délais inconnus |
@@ -310,3 +323,4 @@ Toute décision changée se corrige ici, dans la branche du lot en cours, avec u
 | Date | Lot | Changement |
 |---|---|---|
 | 27/12/2026 | 0 | Première version |
+| 27/12/2026 | 1 | Mise en ligne séparée en lot 1 bis, faute de serveur. Biome retenu. Drizzle et `shared` reportés au lot 2 |
